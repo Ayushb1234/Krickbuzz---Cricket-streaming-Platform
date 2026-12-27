@@ -1,0 +1,144 @@
+.production-feature-card,
+.offline-card {
+  width: 100%;
+  padding: 20px;
+  color: #e2e8f0;
+  background: #111827;
+  border: 1px solid #263449;
+  border-radius: 16px;
+}
+
+.production-feature-card {
+  margin-bottom: 16px;
+}
+
+.production-feature-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.production-feature-header svg {
+  color: #4ade80;
+  flex-shrink: 0;
+}
+
+.production-feature-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #f8fafc;
+}
+
+.production-feature-card p {
+  color: #a8b5c7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.production-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.production-actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #f1f5f9;
+  background: #1e293b;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.production-actions button:first-child {
+  background: #4ade80;
+  color: #052e16;
+}
+
+.production-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.production-actions button:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 3px;
+}
+
+.offline-page {
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: #0b1220;
+}
+
+.offline-card {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.offline-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: #332711;
+  border: 1px solid #854d0e;
+  color: #fde68a;
+  border-radius: 12px;
+}
+
+.offline-banner svg {
+  flex-shrink: 0;
+}
+
+.offline-banner p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.offline-score {
+  font-size: clamp(44px, 13vw, 68px);
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.offline-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.offline-metrics > div {
+  padding: 10px 14px;
+  background: #1e293b;
+  border-radius: 8px;
+}
+
+.offline-timestamp {
+  color: #94a3b8;
+  font-size: 12px;
+  margin: 18px 0;
+}
+
+.offline-delivery {
+  padding: 12px 0;
+  border-top: 1px solid #334155;
+}
+
+.offline-delivery p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .production-feature-card,
+  .offline-card {
+    padding: 14px;
+  }
+}

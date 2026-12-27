@@ -173,7 +173,12 @@ function ChatPanel({
 
   // Receive real-time messages from the shared
   // Module 4 WebSocket connection
-  useEffect(() => {
+  const [handledEvents, setHandledEvents] =
+    useState(null);
+
+  if (events !== handledEvents) {
+    setHandledEvents(events);
+
     const incoming =
       events
         .filter(
@@ -201,11 +206,7 @@ function ChatPanel({
           )
       );
     }
-  }, [
-    events,
-
-    matchId,
-  ]);
+  }
 
   // Scroll to recent messages
   useEffect(() => {
@@ -379,6 +380,8 @@ function ChatPanel({
         aria-live="polite"
 
         aria-label="Fan chat messages"
+
+        tabIndex={0}
       >
         {historyError && (
           <p

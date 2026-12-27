@@ -14,6 +14,7 @@ import User from "./models/User.js";
 import Ball from "./models/Ball.js";
 import Prediction from "./models/Prediction.js";
 import Chat from "./models/Chat.js";
+import PushSubscription from "./models/PushSubscription.js";
 
 import {
   seedDemoMatch,
@@ -27,6 +28,17 @@ import {
   startSimulator,
   stopSimulator,
 } from "./services/simulator.js";
+
+import {
+  startAIWorker,
+  stopAIWorker,
+} from "./services/aiWorker.js";
+
+import {
+  configurePush,
+  startWicketPush,
+  stopWicketPush,
+} from "./services/push.service.js";
 
 import {
   createWebSocketHub,
@@ -49,6 +61,9 @@ const startServer = async () => {
     await Ball.init();
     await Prediction.init();
     await Chat.init();
+    await PushSubscription.init();
+
+    configurePush();
 
     await seedDemoMatch();
 
@@ -66,6 +81,10 @@ const startServer = async () => {
       console.log(
         `WebSocket: ws://localhost:${PORT}/ws?matchId=demo&since=0`
       );
+
+      startAIWorker();
+
+      startWicketPush();
 
       startSimulator();
     });
@@ -97,6 +116,8 @@ const shutdown = (signal) => {
   );
 
   const simulatorStopped = stopSimulator();
+  const aiStopped = stopAIWorker();
+  const pushStopped = stopWicketPush();
 
   wsHub.close();
 
@@ -109,6 +130,8 @@ const shutdown = (signal) => {
   server.close(async () => {
     try {
       await simulatorStopped;
+      await aiStopped;
+      await pushStopped;
 
       await mongoose.disconnect();
 

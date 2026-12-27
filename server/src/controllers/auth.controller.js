@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 
 import {
+  BCRYPT_ROUNDS,
+  runHash,
   normalizeEmail,
   isValidEmail,
   isValidPassword,
@@ -49,9 +51,8 @@ export const signup = async (req, res, next) => {
       });
     }
 
-    const passwordHash = await bcrypt.hash(
-      password,
-      12
+    const passwordHash = await runHash(() =>
+      bcrypt.hash(password, BCRYPT_ROUNDS)
     );
 
     const user = await User.create({
@@ -104,9 +105,8 @@ export const login = async (req, res, next) => {
       });
     }
 
-    const passwordMatches = await bcrypt.compare(
-      password,
-      user.passwordHash
+    const passwordMatches = await runHash(() =>
+      bcrypt.compare(password, user.passwordHash)
     );
 
     if (!passwordMatches) {

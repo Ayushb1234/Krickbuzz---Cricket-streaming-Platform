@@ -118,6 +118,10 @@ const persistBall = async (
   const event = {
     ...committedBall,
     type: "ball",
+
+    // Time when the committed delivery
+    // is handed to the WebSocket hub.
+    broadcastAt: Date.now(),
   };
 
   try {

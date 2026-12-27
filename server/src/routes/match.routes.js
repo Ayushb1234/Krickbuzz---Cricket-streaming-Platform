@@ -1,3 +1,6 @@
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
 import { Router } from "express";
 
 import Match from "../models/Match.js";
@@ -20,6 +23,8 @@ import {
 import predictionRoutes from "./prediction.routes.js";
 
 import chatRoutes from "./chat.routes.js";
+
+import matchAIRoutes from "./matchAI.routes.js";
 
 import {
   getLeaderboard,
@@ -95,7 +100,9 @@ router.get(
         });
       }
 
-      const balls = await Ball.find({
+      // Send balls as they are read, so a long history
+      // does not have to fit in memory.
+      const cursor = Ball.find({
         matchId: req.params.id,
 
         seq: {
@@ -105,12 +112,39 @@ router.get(
         .sort({
           seq: 1,
         })
-        .lean();
+        .lean()
+        .cursor({
+          batchSize: 250,
+        });
 
-      return res.status(200).json({
-        balls,
-      });
+      const readJSON = async function* () {
+        let separator = "";
+
+        yield '{"balls":[';
+
+        for await (const ball of cursor) {
+          yield separator + JSON.stringify(ball);
+
+          separator = ",";
+        }
+
+        yield "]}";
+      };
+
+      res.status(200).type("json");
+
+      await pipeline(
+        Readable.from(readJSON()),
+        res
+      );
     } catch (error) {
+      // The visitor closed the connection early
+      if (
+        error.code === "ERR_STREAM_PREMATURE_CLOSE"
+      ) {
+        return;
+      }
+
       next(error);
     }
   }
@@ -201,5 +235,8 @@ router.use(
 
   chatRoutes
 );
+
+// AI routes
+router.use("/:id", matchAIRoutes);
 
 export default router;

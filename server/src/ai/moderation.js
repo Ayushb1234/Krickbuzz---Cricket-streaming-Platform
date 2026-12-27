@@ -153,6 +153,15 @@ export const moderateChat = async (
       source: "llm",
     };
   } catch (error) {
+    // The provider's own safety filter rejected the message
+    if (error.blocked) {
+      return {
+        decision: "block",
+
+        source: "llm",
+      };
+    }
+
     console.error(
       "AI moderation unavailable:",
       error.message

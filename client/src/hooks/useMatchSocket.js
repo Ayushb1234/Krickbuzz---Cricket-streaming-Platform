@@ -8,15 +8,16 @@ import {
   getBalls,
 } from "../services/api";
 
+import {
+  buildMatchSocketURL,
+} from "../services/urls.js";
+
 const CACHE_VERSION = 1;
 
-<<<<<<< HEAD
-=======
 // Replay short gaps ball by ball. After a longer absence
 // (about 10 minutes), load the latest score instead.
 const MAX_REPLAY_GAP = 300;
 
->>>>>>> bb5baaa (Phase 6 completed)
 const cacheKey = (matchId) => {
   return `krikbuzz_match_${matchId}`;
 };
@@ -65,46 +66,6 @@ const writeCache = (
     // Storage may be disabled or full.
     // Streaming should still continue.
   }
-};
-
-const buildSocketUrl = (
-  matchId,
-  since
-) => {
-  const configuredUrl =
-    import.meta.env.VITE_WS_URL;
-
-  let url;
-
-  if (configuredUrl) {
-    url = new URL(configuredUrl);
-  } else {
-    url = new URL(
-      import.meta.env.VITE_API_URL ||
-        "http://localhost:5000/api",
-
-      window.location.origin
-    );
-
-    url.protocol =
-      url.protocol === "https:"
-        ? "wss:"
-        : "ws:";
-
-    url.pathname = "/ws";
-  }
-
-  url.searchParams.set(
-    "matchId",
-    matchId
-  );
-
-  url.searchParams.set(
-    "since",
-    String(since)
-  );
-
-  return url.toString();
 };
 
 function useMatchSocket(
@@ -180,23 +141,13 @@ function useMatchSocket(
     };
 
     const bootstrap = async () => {
-<<<<<<< HEAD
-      if (current) {
-        return;
-      }
-
-      // Initial snapshot of the current score
-=======
       // Snapshot of the current score
->>>>>>> bb5baaa (Phase 6 completed)
       const data = await getMatch(
         matchId
       );
 
       const match = data.match;
 
-<<<<<<< HEAD
-=======
       if (
         current &&
         match.lastSeq -
@@ -206,7 +157,6 @@ function useMatchSocket(
         return;
       }
 
->>>>>>> bb5baaa (Phase 6 completed)
       // Retrieve only recent history for the UI
       const since = Math.max(
         0,
@@ -361,7 +311,7 @@ function useMatchSocket(
           return;
         }
 
-        const url = buildSocketUrl(
+        const url = buildMatchSocketURL(
           matchId,
 
           current.match.lastSeq
@@ -457,6 +407,9 @@ function useMatchSocket(
 
                         commentary:
                           event.commentary,
+
+                        commentarySource:
+                          event.commentarySource,
                       }
 
                     : ball

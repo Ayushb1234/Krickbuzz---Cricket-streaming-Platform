@@ -5,7 +5,11 @@
   "main": "index.js",
   "scripts": {
     "start": "node ./src/server.js",
-    "dev": "node --watch ./src/server.js"
+    "dev": "node --watch ./src/server.js",
+    "test": "node --test",
+    "test:ai": "node --test tests/ai.test.js",
+    "test:reconnect": "node --test tests/ws-reconnect.test.js",
+    "test:load": "node scripts/ws-load.mjs"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +26,7 @@
     "mongodb": "^8.0.0",
     "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
+    "web-push": "^4.0.0",
     "ws": "^8.23.4"
   },
   "devDependencies": {

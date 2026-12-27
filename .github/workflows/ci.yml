@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  server:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: server
+
+    # Test values only. No real secrets are needed.
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/krikbuzz_ci?replicaSet=rs0
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      AI_BASE_URL: http://127.0.0.1:9
+      AI_API_KEY: ci-disabled
+      AI_MODEL: ci-disabled
+      TEST_BASE_URL: http://localhost:5000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+
+      # Transactions need a replica set
+      - name: Start MongoDB
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+          for i in $(seq 30); do
+            docker exec mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' && break
+            sleep 1
+          done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
+
+      - name: Start the server
+        run: |
+          node ./src/server.js > server.log 2>&1 &
+          for i in $(seq 60); do
+            curl -sf http://localhost:5000/api/matches/demo/balls?since=0 | grep -q '"seq"' && exit 0
+            sleep 1
+          done
+          cat server.log
+          exit 1
+
+      - run: npm test
+
+      - run: npm run test:load
+        env:
+          CLIENTS: 50
+          BALLS: 10
+
+      - if: failure()
+        run: cat server.log

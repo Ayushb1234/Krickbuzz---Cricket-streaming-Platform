@@ -3,11 +3,6 @@ import {
   Radio,
   RefreshCw,
   AlertCircle,
-<<<<<<< HEAD
-  MessageCircle,
-=======
->>>>>>> bb5baaa (Phase 6 completed)
-  Sparkles,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -18,12 +13,21 @@ import BallFeed from "./components/BallFeed";
 
 import PredictionPanel from "./components/PredictionPanel";
 
-<<<<<<< HEAD
-=======
 import ChatPanel from "./components/ChatPanel";
 
->>>>>>> bb5baaa (Phase 6 completed)
+import AskMatchPanel from "./components/AskMatchPanel.jsx";
+
+import InningsSummary from "./components/InningsSummary.jsx";
+
+import OfflineScorecard from "./components/OfflineScorecard.jsx";
+
+import WicketAlerts from "./components/WicketAlerts.jsx";
+
 import useMatchSocket from "./hooks/useMatchSocket";
+
+import useCommentaryBackfill from "./hooks/useCommentaryBackfill.js";
+
+import useOfflineScorecard from "./hooks/useOfflineScorecard.js";
 
 import "./App.css";
 
@@ -49,7 +53,27 @@ function App() {
     reconnect,
   } = useMatchSocket("demo");
 
+  const displayBalls = useCommentaryBackfill(
+    match,
+    balls,
+    status
+  );
+
+  const offlineState = useOfflineScorecard(
+    match,
+    displayBalls,
+    status
+  );
+
   const isLive = status === "live";
+
+  if (offlineState.offline) {
+    return (
+      <OfflineScorecard
+        snapshot={offlineState.snapshot}
+      />
+    );
+  }
 
   return (
     <div className="app">
@@ -265,10 +289,17 @@ function App() {
                 {match.cycle}
               </p>
 
-              <BallFeed balls={balls} />
+              <BallFeed balls={displayBalls} />
             </article>
           )}
         </section>
+
+        {match && (
+          <WicketAlerts
+            key={match.matchId}
+            matchId={match.matchId}
+          />
+        )}
 
         {match && (
           <PredictionPanel
@@ -278,23 +309,6 @@ function App() {
           />
         )}
 
-<<<<<<< HEAD
-        <section className="features">
-          <div className="feature-card">
-            <MessageCircle size={25} />
-
-            <h3>Fan Zone</h3>
-
-            <p>
-              Discuss every moment with
-              other fans.
-            </p>
-
-            <span>Coming in Module 6</span>
-          </div>
-
-          <div className="feature-card">
-=======
         {match && (
           <ChatPanel
             matchId={match.matchId}
@@ -305,21 +319,21 @@ function App() {
           />
         )}
 
-        <section className="features">
-          <div className="feature-card">
->>>>>>> bb5baaa (Phase 6 completed)
-            <Sparkles size={25} />
+        {match && (
+          <>
+            <AskMatchPanel
+              key={`ask-${match.matchId}`}
+              matchId={match.matchId}
+            />
 
-            <h3>Ask the Match</h3>
-
-            <p>
-              Discover answers grounded in
-              match data.
-            </p>
-
-            <span>Coming in Module 7</span>
-          </div>
-        </section>
+            <InningsSummary
+              key={`summary-${match.matchId}`}
+              matchId={match.matchId}
+              events={events}
+              socketStatus={status}
+            />
+          </>
+        )}
       </main>
 
       <footer>

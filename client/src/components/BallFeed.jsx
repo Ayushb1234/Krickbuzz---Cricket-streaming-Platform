@@ -71,7 +71,12 @@ function BallFeed({
               ))}
           </div>
 
-          <div className="ball-list">
+          <div
+            className="ball-list"
+            role="region"
+            aria-label="Ball history"
+            tabIndex={0}
+          >
             {balls.map((ball) => (
               <article
                 key={ball.seq}
@@ -102,7 +107,15 @@ function BallFeed({
                   </p>
 
                   {ball.commentary && (
-                    <p>{ball.commentary}</p>
+                    <div className="ball-commentary">
+                      <span>
+                        {ball.commentarySource === "llm"
+                          ? "✦ AI commentary"
+                          : "Match commentary"}
+                      </span>
+
+                      <p>{ball.commentary}</p>
+                    </div>
                   )}
 
                   <small>

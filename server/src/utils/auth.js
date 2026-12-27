@@ -10,6 +10,22 @@ export const assertAuthConfig = () => {
   }
 };
 
+// 10 is the recommended minimum for bcrypt. Each step up
+// doubles the work, which is slow on small free servers.
+export const BCRYPT_ROUNDS = 10;
+
+// Run one password hash at a time, so many people signing up
+// together cannot delay live balls.
+let hashQueue = Promise.resolve();
+
+export const runHash = (task) => {
+  const result = hashQueue.then(task);
+
+  hashQueue = result.catch(() => {});
+
+  return result;
+};
+
 export const normalizeEmail = (email) => {
   return typeof email === "string"
     ? email.trim().toLowerCase()

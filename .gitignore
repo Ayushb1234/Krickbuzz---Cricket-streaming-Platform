@@ -9,6 +9,11 @@ node_modules/
 # Build files
 dist/
 build/
+dev-dist/
+
+# Tool caches
+.vite/
+.eslintcache
 
 # Tool caches
 .vite/

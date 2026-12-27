@@ -637,7 +637,12 @@ function PredictionPanel({
           )}
 
         {leaderboard.length > 0 && (
-          <div className="leaderboard-list">
+          <div
+            className="leaderboard-list"
+            role="region"
+            aria-label="Fan rankings"
+            tabIndex={0}
+          >
             {leaderboard.map((entry) => (
               <div
                 key={entry.userId}

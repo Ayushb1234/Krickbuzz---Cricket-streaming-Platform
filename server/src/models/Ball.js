@@ -173,6 +173,53 @@ ballSchema.index({
   seq: 1,
 });
 
+ballSchema.add({
+  commentarySource: {
+    type: String,
+    enum: ["llm", "fallback"],
+    default: null,
+  },
+
+  commentaryGeneratedAt: {
+    type: Date,
+    default: null,
+  },
+
+  inningsSummary: {
+    type: new mongoose.Schema(
+      {
+        highlights: {
+          type: [String],
+          required: true,
+        },
+
+        source: {
+          type: String,
+          enum: ["llm", "fallback"],
+          required: true,
+        },
+
+        generatedAt: {
+          type: Date,
+          required: true,
+        },
+      },
+      { _id: false }
+    ),
+    default: null,
+  },
+});
+
+ballSchema.index({
+  commentary: 1,
+  createdAt: -1,
+});
+
+ballSchema.index({
+  inningsComplete: 1,
+  createdAt: -1,
+});
+
 const Ball = mongoose.model(
   "Ball",
   ballSchema

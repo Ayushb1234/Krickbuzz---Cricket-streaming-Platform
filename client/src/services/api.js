@@ -1,11 +1,11 @@
 import axios from "axios";
 
+import { API_BASE_URL } from "./urls.js";
+
 export const TOKEN_KEY = "krikbuzz_token";
 
 const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000/api",
+  baseURL: API_BASE_URL,
 
   timeout: 10000,
 
@@ -125,8 +125,6 @@ export const getMatchLeaderboard =
     return response.data;
   };
 
-<<<<<<< HEAD
-=======
 export const getChatHistory = async (
   matchId,
 
@@ -158,5 +156,33 @@ export const sendChatMessage =
     return response.data;
   };
 
->>>>>>> bb5baaa (Phase 6 completed)
+export async function askMatchQuestion(
+  matchId,
+  question
+) {
+  const { data } = await api.post(
+    `/matches/${encodeURIComponent(matchId)}/ask`,
+    {
+      question,
+    }
+  );
+
+  return data;
+}
+
+export async function getInningsSummaries(
+  matchId,
+  signal
+) {
+  const { data } = await api.get(
+    `/matches/${encodeURIComponent(matchId)}/summaries`,
+
+    {
+      signal,
+    }
+  );
+
+  return data.summaries;
+}
+
 export default api;

@@ -6,6 +6,7 @@ import User from "../models/User.js";
 import { connectDB } from "../config/db.js";
 
 import {
+  BCRYPT_ROUNDS,
   normalizeEmail,
   isValidEmail,
   isValidPassword,
@@ -50,7 +51,7 @@ const createAdmin = async () => {
 
     const passwordHash = await bcrypt.hash(
       password,
-      12
+      BCRYPT_ROUNDS
     );
 
     await User.create({

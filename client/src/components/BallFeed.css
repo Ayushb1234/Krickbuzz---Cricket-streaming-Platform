@@ -126,6 +126,29 @@
   padding: 10px 0;
 }
 
+.ball-commentary {
+  padding: 10px;
+  margin-top: 8px;
+
+  background: #142b22;
+  border-left: 3px solid #22c55e;
+  border-radius: 6px;
+}
+
+.ball-commentary span {
+  color: #86efac;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ball-commentary p {
+  margin: 5px 0 0;
+
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 @media (max-width: 650px) {
   .ball-row {
     gap: 8px;

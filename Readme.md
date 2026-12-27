@@ -1,15 +1,26 @@
 # Krikbuzz Live
 
 A real-time cricket match centre with live scores, ball-by-ball
-<<<<<<< HEAD
-updates, over predictions and a live leaderboard. Fan chat and AI
-features are planned.
-=======
-updates, over predictions, a live leaderboard and moderated fan chat.
-AI commentary and match Q&A are planned.
->>>>>>> bb5baaa (Phase 6 completed)
+updates, over predictions, a live leaderboard, moderated fan chat,
+AI commentary, match Q&A and innings highlights. It installs as an app,
+shows the last score offline and can send wicket notifications.
 
 Built for India AI Open Round 2.
+
+**Live demo:** ADD_YOUR_LIVE_LINK_HERE
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams, the data model and
+trade-offs.
+
+## Test Logins
+
+| Role | Email | Password |
+|---|---|---|
+| Fan | `judge.fan@example.com` | `JudgeFan@2026` |
+| Admin | `judge.admin@example.com` | `JudgeAdmin@2026` |
+
+These are public demo accounts. Anyone can also sign up as a fan. The
+admin can generate one ball with `POST /api/matches/demo/simulate`.
 
 ## Tech Stack
 
@@ -18,90 +29,88 @@ Built for India AI Open Round 2.
 - MongoDB + Mongoose (Atlas or any replica set)
 - Native WebSocket using `ws`
 - JWT authentication with bcrypt password hashing
-<<<<<<< HEAD
-- LLM integration (planned)
-=======
-- AI chat moderation through an OpenAI-compatible API (Groq by default)
+- AI moderation, commentary and Q&A through the Gemini API. The Claude API
+  and OpenAI-compatible APIs also work
 
-## Development Status
+## Feature Status
 
-- [x] Module 1: Project foundation, health API, demo match
-- [x] Module 2: Authentication and roles
-- [x] Module 3: Ball simulator, scoring engine, ball history
-- [x] Module 4: WebSocket live updates and reconnect replay
-- [x] Module 5: Predictions and leaderboard
-- [x] Module 6: Fan chat with AI moderation
-- [ ] Module 7: AI commentary and match Q&A
-- [ ] Deployment
+| Requirement | Status | Notes |
+|---|---|---|
+| M1 Auth and roles | Done | JWT, bcrypt, roles checked on the server |
+| M2 Live feed | Done | Sequenced balls, scorecard from legal balls |
+| M3 Realtime | Done | WebSocket fan-out, ordered replay after `since` |
+| M4 Predictions | Done | Locking, 10/3/0 points, live leaderboard |
+| M5 Fan chat | Done | 5 messages per 10 seconds, AI moderation with 422 |
+| M6 AI | Done | A grounded line for every ball, picked by AI within the provider quota, and match Q&A |
+| M7 Product quality | Done | Mobile layout, loading, empty and error states, keyboard and screen reader support |
+| G1 Redis scale-out | Not built | Plan in ARCHITECTURE.md |
+| G2 Innings summary | Done | 3 highlights when an innings ends |
+| Bonus: offline PWA | Done | Last scorecard works after an offline refresh |
+| Bonus: wicket push | Done | Needs a logged-in fan and notification permission |
+| Bonus: voice question | Done | In browsers with speech recognition, such as Chrome |
+
+## AI Usage Log
+
+AI in the product: chat moderation, picking commentary lines, picking
+innings highlights and understanding questions. See ARCHITECTURE.md for
+the guardrails.
+
+AI used to build it:
+
+| Tool | Used for |
+|---|---|
+| ChatGPT | Module plans, explanations and first version of most module code |
+| Claude | Integrating the modules, finding and fixing bugs, test runs, deployment config and documentation |
+
+Examples of problems found while testing the AI-written code:
+
+- The planned AI model had been retired, so the provider and request
+  format were changed.
+- A returning visitor downloaded a full day of balls. Long absences now
+  load the latest score instead.
+- Several requests for a long ball history crashed a small server. The
+  history is now streamed.
+- Many signups together delayed live balls. Passwords are now hashed one
+  at a time.
 
 ## Project Structure
 
 ```text
 client/
   src/
-    components/   AccountPanel, BallFeed, PredictionPanel, ChatPanel
+    components/   AccountPanel, BallFeed, PredictionPanel, ChatPanel,
+                  AskMatchPanel, InningsSummary, OfflineScorecard,
+                  WicketAlerts
     context/      AuthContext, AuthProvider
-    hooks/        useMatchSocket
-    services/     api.js
+    hooks/        useMatchSocket, useCommentaryBackfill,
+                  useOfflineScorecard, useSpeechInput
+    services/     api.js, urls.js
+    sw.js         Service worker
     App.jsx
 server/
+  scripts/        ws-load, ws-probe
   src/
-    ai/           llm, moderation
+    ai/           llm, moderation, grounded, askIntent, budget
     config/       MongoDB connection
     controllers/  Auth controller
     middleware/   Authentication, roles, errors, chat rate limit
-    models/       User, Match, Ball, Prediction, Chat
-    routes/       health, auth, match, prediction, chat
-    scripts/      createAdmin
+    models/       User, Match, Ball, Prediction, Chat,
+                  PushSubscription
+    routes/       health, auth, match, prediction, chat, matchAI, push
+    scripts/      createAdmin, createTestUsers
     services/     seed, scoring, simulator, matchEvents,
-                  predictionRules, predictions, leaderboard, chat
+                  predictionRules, predictions, leaderboard, chat,
+                  matchFacts, ask.service, aiWorker, push.service
     utils/        Auth helpers, sliding window
     websocket/    hub.js
     app.js
     server.js
   tests/          auth, scoring, balls, websocket-load,
                   prediction-rules, predictions, moderation,
-                  chat-rate-limit, chat
-```
->>>>>>> bb5baaa (Phase 6 completed)
-
-## Development Status
-
-- [x] Module 1: Project foundation, health API, demo match
-- [x] Module 2: Authentication and roles
-- [x] Module 3: Ball simulator, scoring engine, ball history
-- [x] Module 4: WebSocket live updates and reconnect replay
-- [x] Module 5: Predictions and leaderboard
-- [ ] Module 6: Fan chat
-- [ ] Module 7: AI commentary and match Q&A
-- [ ] Deployment
-
-## Project Structure
-
-```text
-client/
-  src/
-    components/   AccountPanel, BallFeed, PredictionPanel
-    context/      AuthContext, AuthProvider
-    hooks/        useMatchSocket
-    services/     api.js
-    App.jsx
-server/
-  src/
-    config/       MongoDB connection
-    controllers/  Auth controller
-    middleware/   Authentication, roles, errors
-    models/       User, Match, Ball, Prediction
-    routes/       health, auth, match, prediction
-    scripts/      createAdmin
-    services/     seed, scoring, simulator, matchEvents,
-                  predictionRules, predictions, leaderboard
-    utils/        Auth helpers
-    websocket/    hub.js
-    app.js
-    server.js
-  tests/          auth, scoring, balls, websocket-load,
-                  prediction-rules, predictions
+                  chat-rate-limit, chat, ai, ai-budget, ai-live,
+                  push, ws-reconnect
+render.yaml       Render deployment
+.github/          CI workflow
 ```
 
 ## Local Setup
@@ -110,7 +119,8 @@ server/
 2. Create a MongoDB Atlas database. The simulator uses
    transactions, so a standalone local MongoDB will not work.
 3. Copy `server/.env.example` to `server/.env` and
-   `client/.env.example` to `client/.env`, then fill in the values.
+   `client/.env.example` to `client/.env`, then fill in the server
+   values.
 4. Install dependencies in both folders:
 
    ```bash
@@ -125,6 +135,12 @@ server/
 
    ```bash
    node ./src/scripts/createAdmin.js
+   ```
+
+   To create the public test logins as well:
+
+   ```bash
+   node ./src/scripts/createTestUsers.js
    ```
 
 6. Start the backend, from `server/`:
@@ -160,22 +176,29 @@ Server (`server/.env`):
 | `JWT_EXPIRES_IN` | Token lifetime, default `1d` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used only by `createAdmin.js` |
 | `SIMULATOR_INTERVAL_MS` | Time between balls, 500 to 2500, default 2000 |
-<<<<<<< HEAD
-=======
-| `AI_BASE_URL` | OpenAI-compatible API URL, default Groq |
+| `AI_BASE_URL` | Gemini, Claude or an OpenAI-compatible API URL |
 | `AI_API_KEY` | AI provider key, server only |
-| `AI_MODEL` | Model name, such as `openai/gpt-oss-20b` |
+| `AI_MODEL` | Model name, such as `gemini-3.5-flash-lite` |
+| `AI_WORKSPACE_ID` | Only for Claude keys not limited to one workspace |
 | `AI_TIMEOUT_MS` | AI request timeout, 500 to 8000, default 4000 |
->>>>>>> bb5baaa (Phase 6 completed)
+| `AI_BACKGROUND_DAILY_LIMIT` | AI calls a day for commentary and highlights, default 40 |
+| `AI_COMMENTARY_BALLS` | `key` for wickets and sixes only, `all` for every ball |
+| `VAPID_SUBJECT` | Contact for push services, `mailto:` plus your email |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web push keys |
+| `PUBLIC_URL` | Deployed website URL. Not needed on Render |
+| `TRUST_PROXY` | Number of proxies in front of the server, 3 on Render |
 
-Client (`client/.env`):
+Create the push keys once, from `server/`, and keep them. New keys stop
+all saved alerts from working:
 
-| Variable | Purpose |
-|---|---|
-| `VITE_API_URL` | REST API URL, such as `http://localhost:5000/api` |
-| `VITE_WS_URL` | WebSocket URL, such as `ws://localhost:5000/ws` |
+```bash
+node --input-type=module -e "import { generateVAPIDKeys } from 'web-push'; console.log(generateVAPIDKeys())"
+```
 
-Use `https://` and `wss://` URLs after deployment.
+Client (`client/.env`) needs no values. In development it uses
+`localhost:5000`, and in production the address of the website itself.
+Set `VITE_API_URL` and `VITE_WS_URL` only if the API is hosted
+separately.
 
 Real `.env` files are ignored by git. Only `.env.example` files
 should be committed.
@@ -185,6 +208,7 @@ should be committed.
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
 | GET | `/api/health` | Public | Server status |
+| GET | `/api/clock` | Public | Server time, used by the load test |
 | POST | `/api/auth/signup` | Public | Create a fan account |
 | POST | `/api/auth/login` | Public | Log in and receive a JWT |
 | GET | `/api/auth/me` | Logged in | Current user |
@@ -196,11 +220,12 @@ should be committed.
 | POST | `/api/matches/:id/predictions` | Fan | Predict the next over |
 | GET | `/api/matches/:id/predictions` | Logged in | Your latest 20 predictions |
 | GET | `/api/matches/:id/leaderboard` | Public | Top 50 fans |
-<<<<<<< HEAD
-=======
 | GET | `/api/matches/:id/chat?limit=50` | Public | Latest messages, 1 to 100 |
 | POST | `/api/matches/:id/chat` | Logged in | Send a message, 1 to 300 characters |
->>>>>>> bb5baaa (Phase 6 completed)
+| POST | `/api/matches/:id/ask` | Public | Ask a question, 1 to 240 characters |
+| GET | `/api/matches/:id/summaries` | Public | Latest 10 innings highlights |
+| GET | `/api/push/public-key` | Public | Web push public key |
+| POST, DELETE | `/api/push/subscribe` | Logged in | Turn wicket alerts on or off |
 
 Protected requests need an `Authorization: Bearer <token>` header.
 
@@ -211,8 +236,6 @@ Prediction body (`cycle` is optional, `bucket` is `0-5`, `6-10` or
 { "innings": 1, "over": 8, "bucket": "6-10" }
 ```
 
-<<<<<<< HEAD
-=======
 Chat body:
 
 ```json
@@ -222,7 +245,14 @@ Chat body:
 Chat returns 422 for abusive messages, 429 after 5 messages in 10
 seconds, and 503 when a message cannot be checked.
 
->>>>>>> bb5baaa (Phase 6 completed)
+Ask body:
+
+```json
+{ "question": "Who is the top scorer?" }
+```
+
+Each IP address can ask 10 questions in 30 seconds.
+
 ## WebSocket API
 
 ```text
@@ -237,10 +267,9 @@ then sends `ready`, then sends new balls as they happen.
 | `ball` | One delivery. `replay` is `true` for missed balls |
 | `ready` | Replay finished. `lastSeq` is the latest sequence sent |
 | `leaderboard` | Updated rankings, sent after each over |
-<<<<<<< HEAD
-=======
 | `chat` | New approved chat message |
->>>>>>> bb5baaa (Phase 6 completed)
+| `commentary` | Commentary for a ball that was already sent |
+| `innings-summary` | Highlights of a completed innings |
 
 The socket is read-only. All user actions use the REST API.
 
@@ -253,7 +282,8 @@ Express API, MongoDB connection, demo match and responsive frontend.
 ### Module 2: Authentication and roles
 
 - Signup always creates a `fan`, even if another role is sent.
-- Passwords are stored as bcrypt hashes.
+- Passwords are stored as bcrypt hashes. They are hashed one at a time,
+  so many signups together do not delay live balls.
 - The server checks the JWT and the user's current role on every
   protected request.
 - The frontend keeps the token in `sessionStorage`, so login survives
@@ -265,6 +295,8 @@ Express API, MongoDB connection, demo match and responsive frontend.
 - `scoring.js` handles runs, wickets, extras, free hits, strike
   rotation, innings changes and targets.
 - The match score and the ball are saved in one MongoDB transaction.
+- The ball history is streamed, so a long history does not need much
+  memory.
 - `seq` never resets, even when a new match cycle starts.
 - The match continues from the saved score after a restart.
 
@@ -278,11 +310,8 @@ Express API, MongoDB connection, demo match and responsive frontend.
   clients are disconnected so they can reconnect and catch up.
 - The browser saves the score, recent balls and sequence together in
   `localStorage`, and retries with increasing delays up to 5 seconds.
-<<<<<<< HEAD
-=======
 - Gaps of up to 300 balls (about 10 minutes) are replayed ball by ball.
   After a longer absence, the browser loads the latest score instead.
->>>>>>> bb5baaa (Phase 6 completed)
 
 ### Module 5: Predictions and leaderboard
 
@@ -299,12 +328,6 @@ Express API, MongoDB connection, demo match and responsive frontend.
 - Predictions for overs that are never played are cancelled.
 - The leaderboard adds up points across all demo match cycles.
 
-<<<<<<< HEAD
-## Tests
-
-Run from `server/`. The `auth`, `balls` and `websocket-load` tests need
-the backend to be running. The `predictions` test connects directly to
-=======
 ### Module 6: Fan chat and moderation
 
 - Anyone can read the chat. Sending needs a login.
@@ -325,27 +348,105 @@ should show `source: 'llm'`:
 node --input-type=module -e "import 'dotenv/config'; import { moderateChat } from './src/ai/moderation.js'; console.log(await moderateChat('I think the next over will be decisive.'));"
 ```
 
+### Module 7: AI commentary, Q&A and highlights
+
+- A background worker adds commentary after each ball is saved and
+  broadcast, so a slow AI never delays the score.
+- The AI never writes numbers. It picks one of several lines built from
+  the saved ball, or three highlights built from the innings data.
+- For questions, the AI only works out what is being asked. MongoDB
+  calculates the answer, limited to one saved sequence number.
+- Common questions are matched by rules and use no AI request.
+- Predictions, other matches and unsupported questions are refused.
+- If the AI fails or is over budget, commentary and highlights use the
+  first grounded option and are stored with source `fallback`.
+
+AI budget: one ball every 2 seconds is about 43,000 balls a day, far
+more than free AI plans allow. Without other settings, commentary and
+highlights use at most about 40 AI calls a day, spread over the day, and only for
+wickets, sixes and innings endings. The rest of the quota stays free
+for chat moderation and questions. `render.yaml` uses 300 a day, which
+suits the Gemini free plan. With a paid plan, use these values to let
+the AI pick the line for every ball:
+
+```text
+AI_BACKGROUND_DAILY_LIMIT=50000
+AI_COMMENTARY_BALLS=all
+```
+
+After a failed call, background AI pauses for one minute.
+
+### Module 8: Production features
+
+- Express serves the built website, so the site, API and WebSocket share
+  one address.
+- The app can be installed. A service worker stores the app files, and
+  the last scorecard is saved in the browser, so an offline refresh
+  shows the last known score. API responses are never cached.
+- Logged-in fans can turn on wicket notifications. They are sent in the
+  background and expired subscriptions are removed.
+- Questions can be spoken in browsers that support it. The text is
+  shown first and sent only when the fan presses Send.
+
+## Deployment (Render)
+
+`render.yaml` runs everything as one service.
+
+1. In MongoDB Atlas, open Network Access and allow `0.0.0.0/0`.
+2. Push the project to GitHub.
+3. In Render, choose New, then Blueprint, and select the repository.
+4. Enter `MONGODB_URI`, `AI_API_KEY`, `VAPID_SUBJECT`,
+   `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` when asked.
+5. Stop the local server, because two servers on one database run the
+   match twice as fast.
+6. Test the live address:
+
+   ```bash
+   TEST_BASE_URL=https://YOUR-APP.onrender.com CLIENTS=50 BALLS=20 npm run test:load
+   TEST_BASE_URL=https://YOUR-APP.onrender.com npm run test:reconnect
+   ```
+
+Free Render services sleep after 15 minutes without traffic, which also
+pauses the match. An uptime monitor that opens `/api/health` every 5
+minutes keeps it awake.
+
+To try the production build locally, run `npm run build` in `client/`,
+then `NODE_ENV=production node ./src/server.js` in `server/`, and open
+http://localhost:5000.
+
 ## Tests
 
-Run from `server/`. The `auth`, `balls`, `websocket-load` and `chat`
-tests need the backend to be running. The `predictions` test connects directly to
->>>>>>> bb5baaa (Phase 6 completed)
+Run from `server/`. The `auth`, `balls`, `websocket-load`, `chat`
+and `ai-live` tests need the backend to be running. The `predictions` test connects directly to
 the database in `server/.env`.
 
 ```bash
+# Everything, with the backend running
+TEST_BASE_URL=http://localhost:5000 npm test
+
+# 50 fans, with a latency report
+npm run test:load
+
+# One file at a time
 node --test ./tests/scoring.test.js
 node --test ./tests/auth.test.js
 node --test ./tests/balls.test.js
 node --test ./tests/websocket-load.test.js
 node --test ./tests/prediction-rules.test.js
 node --test ./tests/predictions.test.js
-<<<<<<< HEAD
-=======
 node --test ./tests/moderation.test.js
 node --test ./tests/chat-rate-limit.test.js
 node --test ./tests/chat.test.js
->>>>>>> bb5baaa (Phase 6 completed)
+node --test ./tests/ai.test.js
+node --test ./tests/llm.test.js
+node --test ./tests/ai-budget.test.js
+node --test ./tests/push.test.js
+TEST_BASE_URL=http://localhost:5000 node --test ./tests/ai-live.test.js
+TEST_BASE_URL=http://localhost:5000 node --test ./tests/ws-reconnect.test.js
 ```
+
+Commands that start with `TEST_BASE_URL=` use Git Bash syntax. Without
+it, the `ai-live` and `ws-reconnect` tests are skipped.
 
 | Test | Checks |
 |---|---|
@@ -355,25 +456,22 @@ node --test ./tests/chat.test.js
 | `websocket-load` | 50 clients, latency under 1 second, reconnect |
 | `prediction-rules` | 13 rules for ranges, points and windows |
 | `predictions` | Locking, duplicates, scoring and race conditions |
-<<<<<<< HEAD
-
-The auth test creates one fan account on each run, and the predictions
-test creates temporary records that it deletes afterwards. Use a
-=======
 | `moderation` | 6 moderation rules with simulated AI replies |
 | `chat-rate-limit` | 5 rolling rate limit rules |
 | `chat` | Login, blocking, rate limit, broadcast and history |
+| `ai` | 16 rules for grounded commentary, questions and highlights |
+| `llm` | Gemini, Claude and OpenAI-compatible request formats |
+| `ai-budget` | 5 rules for the background AI limit |
+| `ai-live` | Live answers, commentary and highlights |
+| `push` | Only real browser push services are accepted |
+| `ws-reconnect` | Every missed ball is replayed before live updates |
 
 The auth and chat tests leave test accounts and chat messages behind.
 The predictions test deletes its temporary records. Use a
->>>>>>> bb5baaa (Phase 6 completed)
 development database.
 
-To test a deployed backend:
-
-```bash
-TEST_BASE_URL="https://your-backend-domain" node --test ./tests/websocket-load.test.js
-```
+GitHub Actions runs lint, the build, all tests and the load test on
+every push, using a temporary MongoDB and no real keys.
 
 ## Known Limitations
 
@@ -382,15 +480,16 @@ TEST_BASE_URL="https://your-backend-domain" node --test ./tests/websocket-load.t
   servers.
 - Every ball is kept, about 43,000 a day. There is no automatic
   cleanup yet.
-<<<<<<< HEAD
-- A returning visitor replays every ball missed since the last visit,
-  which is slow after a long absence.
-=======
 - Free AI plans have low request limits. When the limit is reached, most
   chat messages get a 503 until it resets.
-- The chat rate limit is kept in memory, so it resets on restart and is
-  not shared between servers.
->>>>>>> bb5baaa (Phase 6 completed)
+- The chat and question limits and the AI budget are kept in memory, so
+  they reset on restart and are not shared between servers.
+- The question limit uses the IP address, so `TRUST_PROXY` must match the
+  hosting platform.
+- Wickets fall about every 40 seconds in the demo, so wicket alerts are
+  frequent.
+- Voice input depends on the browser, and some browsers send the audio to
+  their own speech service.
 - Fans ranked below the top 50 do not see their own rank.
 - Logging out removes the token from the browser but does not cancel
   it on the server before it expires.

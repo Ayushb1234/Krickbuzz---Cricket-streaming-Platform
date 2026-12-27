@@ -20,29 +20,39 @@ function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
 
+    let retryTimer = null;
+
     const restoreSession = async () => {
-      try {
-        const token =
-          sessionStorage.getItem(TOKEN_KEY);
+      let nextUser = null;
 
-        if (!token) {
-          return;
-        }
+      if (sessionStorage.getItem(TOKEN_KEY)) {
+        try {
+          const data = await getCurrentUser();
 
-        const data = await getCurrentUser();
+          nextUser = data.user;
+        } catch (error) {
+          if (!active) {
+            return;
+          }
 
-        if (active) {
-          setUser(data.user);
-        }
-      } catch {
-        if (active) {
+          // Only a rejected token ends the session. If the
+          // server is unreachable, keep it and try again.
+          if (error.response?.status !== 401) {
+            retryTimer = setTimeout(
+              restoreSession,
+              3000
+            );
+
+            return;
+          }
+
           sessionStorage.removeItem(TOKEN_KEY);
-          setUser(null);
         }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+      }
+
+      if (active) {
+        setUser(nextUser);
+        setLoading(false);
       }
     };
 
@@ -50,6 +60,8 @@ function AuthProvider({ children }) {
 
     return () => {
       active = false;
+
+      clearTimeout(retryTimer);
     };
   }, []);
 
