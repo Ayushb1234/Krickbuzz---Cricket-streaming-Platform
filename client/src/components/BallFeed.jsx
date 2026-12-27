@@ -1,86 +1,24 @@
 import {
-  useEffect,
-  useState,
-} from "react";
-
-import {
   Activity,
 } from "lucide-react";
-
-import {
-  getBalls,
-} from "../services/api";
 
 import "./BallFeed.css";
 
 const OUTCOME_LABELS = {
   dot: "Dot ball",
-
   single: "Single",
-
   double: "Two runs",
-
   triple: "Three runs",
-
   four: "FOUR",
-
   six: "SIX",
-
   wicket: "WICKET",
-
   wide: "Wide",
-
   no_ball: "No-ball",
 };
 
 function BallFeed({
-  matchId,
-  lastSeq,
+  balls = [],
 }) {
-  const [balls, setBalls] = useState([]);
-
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-
-    const loadBalls = async () => {
-      try {
-        const since = Math.max(
-          0,
-          lastSeq - 20
-        );
-
-        const data = await getBalls(
-          matchId,
-          since
-        );
-
-        if (active) {
-          setBalls(
-            [...data.balls]
-              .sort((a, b) => b.seq - a.seq)
-              .slice(0, 20)
-          );
-
-          setError("");
-        }
-      } catch {
-        if (active) {
-          setError(
-            "Unable to refresh ball history."
-          );
-        }
-      }
-    };
-
-    loadBalls();
-
-    return () => {
-      active = false;
-    };
-  }, [matchId, lastSeq]);
-
   const getBallLabel = (ball) => {
     if (ball.wicket) {
       return "W";
@@ -105,21 +43,11 @@ function BallFeed({
         <h3>Ball-by-ball feed</h3>
       </div>
 
-      {error && (
-        <p role="alert" className="ball-error">
-          {error}
-        </p>
-      )}
-
-      {balls.length === 0 && !error && (
+      {balls.length === 0 ? (
         <p className="ball-empty">
-          {lastSeq === 0
-            ? "Waiting for first delivery..."
-            : "Loading delivery history..."}
+          Waiting for the first delivery...
         </p>
-      )}
-
-      {balls.length > 0 && (
+      ) : (
         <>
           <div
             className="recent-balls"
@@ -169,7 +97,8 @@ function BallFeed({
                   </strong>
 
                   <p>
-                    {ball.bowler} to {ball.batter}
+                    {ball.bowler} to{" "}
+                    {ball.batter}
                   </p>
 
                   {ball.commentary && (
@@ -177,8 +106,11 @@ function BallFeed({
                   )}
 
                   <small>
-                    Cycle {ball.cycle} · Innings{" "}
-                    {ball.innings} · Seq #{ball.seq}
+                    Cycle {ball.cycle}
+                    {" · "}
+                    Innings {ball.innings}
+                    {" · "}
+                    Seq #{ball.seq}
                   </small>
                 </div>
 

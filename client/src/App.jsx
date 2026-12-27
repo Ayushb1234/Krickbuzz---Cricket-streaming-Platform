@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 import {
   Activity,
   Radio,
@@ -12,49 +10,39 @@ import {
   WifiOff,
 } from "lucide-react";
 
-import {
-  getHealth,
-  getMatches,
-} from "./services/api";
+import AccountPanel from "./components/AccountPanel";
+
+import BallFeed from "./components/BallFeed";
+
+import useMatchSocket from "./hooks/useMatchSocket";
 
 import AccountPanel from "./components/AccountPanel";
 import BallFeed from "./components/BallFeed";
 
 import "./App.css";
 
+const STATUS_LABELS = {
+  connecting: "Connecting",
+
+  replaying: "Catching up",
+
+  live: "WebSocket Live",
+
+  reconnecting: "Reconnecting",
+
+  offline: "Offline",
+};
+
 function App() {
-  const [matches, setMatches] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [connected, setConnected] = useState(false);
-  const [error, setError] = useState("");
+  const {
+    match,
+    balls,
+    status,
+    error,
+    reconnect,
+  } = useMatchSocket("demo");
 
-  const loadData = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const [health, matchData] = await Promise.all([
-        getHealth(),
-        getMatches(),
-      ]);
-
-      setConnected(health.status === "ok");
-      setMatches(matchData.matches || []);
-    } catch (err) {
-      setConnected(false);
-
-      setError(
-        err.response?.data?.error ||
-          "Unable to connect to Krikbuzz Live."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
+  const isLive = status === "live";
 
   useEffect(() => {
     let active = true;
@@ -122,27 +110,26 @@ function App() {
 
           <div>
             <h1>Krikbuzz Live</h1>
+
             <p>Every ball. Every moment.</p>
           </div>
         </div>
 
         <div
-          className={`connection ${
-            connected ? "online" : "offline"
-          }`}
+          className={
+            `connection ${
+              isLive ? "online" : "offline"
+            }`
+          }
           role="status"
         >
-          {connected ? (
+          {isLive ? (
             <Wifi size={16} />
           ) : (
             <WifiOff size={16} />
           )}
 
-          {loading
-            ? "Connecting"
-            : connected
-              ? "API Connected"
-              : "Disconnected"}
+          {STATUS_LABELS[status]}
         </div>
       </header>
 
@@ -151,18 +138,19 @@ function App() {
 
         <section className="hero">
           <span className="eyebrow">
-            REAL-TIME CRICKET EXPERIENCE
+            REAL-TIME CRICKET
           </span>
 
           <h2>
             Feel every ball.
             <br />
+
             <span>Live the game.</span>
           </h2>
 
           <p>
-            Live scores, AI commentary, predictions
-            and a community of cricket fans.
+            Follow the simulated match,
+            delivery by delivery.
           </p>
         </section>
 
@@ -170,37 +158,42 @@ function App() {
           <div className="section-heading">
             <h2 id="matches-heading">
               <Radio size={21} />
+
               Match Centre
             </h2>
 
             <button
               className="refresh-button"
-              onClick={loadData}
-              disabled={loading}
-              aria-label="Refresh matches"
+              onClick={reconnect}
+              aria-label="Reconnect live match"
             >
-              <RefreshCw
-                size={17}
-                className={loading ? "spin" : ""}
-              />
+              <RefreshCw size={17} />
 
-              Refresh
+              Reconnect
             </button>
           </div>
 
-          {loading && (
-            <div className="state-card" role="status">
+          {!match && !error && (
+            <div
+              className="state-card"
+              role="status"
+            >
               <RefreshCw
-                className="spin"
                 size={28}
+                className="spin"
               />
 
-              <p>Loading match data...</p>
+              <p>
+                Connecting to the match...
+              </p>
             </div>
           )}
 
-          {!loading && error && (
-            <div className="state-card error" role="alert">
+          {!match && error && (
+            <div
+              className="state-card error"
+              role="alert"
+            >
               <AlertCircle size={30} />
 
               <h3>Connection failed</h3>
@@ -209,22 +202,122 @@ function App() {
 
               <button
                 className="primary-button"
-                onClick={loadData}
+                onClick={reconnect}
               >
                 Try again
               </button>
             </div>
           )}
 
-          {!loading && !error && matches.length === 0 && (
-            <div className="state-card">
-              <Trophy size={30} />
+          {match && (
+            <article className="match-card">
+              <div className="match-header">
+                <span className="live-badge">
+                  {isLive ? (
+                    <>
+                      <span className="live-dot" />
 
-              <h3>No matches available</h3>
+                      LIVE
+                    </>
+                  ) : (
+                    "LAST KNOWN SCORE"
+                  )}
+                </span>
 
-              <p>New matches will appear here.</p>
-            </div>
+                <span className="match-format">
+                  {match.format} · DEMO MATCH
+                </span>
+              </div>
+
+              <h3>{match.title}</h3>
+
+              {!isLive && (
+                <div
+                  className="sync-status"
+                  role="status"
+                >
+                  <WifiOff size={17} />
+
+                  {status === "offline"
+
+                    ? "You are offline. Showing saved score."
+
+                    : "Recovering missed deliveries..."}
+                </div>
+              )}
+
+              <div className="score-row">
+                <div>
+                  <p className="muted">
+                    {match.battingTeam} batting
+                  </p>
+
+                  <div className="score">
+                    {match.runs}/
+                    {match.wickets}
+                  </div>
+
+                  <p className="muted">
+                    {match.overs} /{" "}
+                    {match.maxOvers} overs
+                  </p>
+                </div>
+
+                <div className="innings">
+                  INNINGS {match.innings}
+                </div>
+              </div>
+
+              {match.innings === 2 &&
+                match.target !== null && (
+                  <p className="target-status">
+                    Target: {match.target}
+                    {" · "}
+                    Runs needed:{" "}
+                    {Math.max(
+                      0,
+                      match.target - match.runs
+                    )}
+                  </p>
+                )}
+
+              <div className="stats-grid">
+                <div>
+                  <span>Run rate</span>
+
+                  <strong>
+                    {Number(
+                      match.runRate
+                    ).toFixed(2)}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Legal balls</span>
+
+                  <strong>
+                    {match.legalBalls}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Last sequence</span>
+
+                  <strong>
+                    {match.lastSeq}
+                  </strong>
+                </div>
+              </div>
+
+              <p className="match-footer">
+                Simulated match · Cycle{" "}
+                {match.cycle}
+              </p>
+
+              <BallFeed balls={balls} />
+            </article>
           )}
+<<<<<<< HEAD
 
           {!loading &&
             !error &&
@@ -295,6 +388,8 @@ function App() {
                 />
               </article>
             ))}
+=======
+>>>>>>> c6eb16e (Phase 4 Development done)
         </section>
 
         <section className="features">
@@ -304,8 +399,8 @@ function App() {
             <h3>Predict & Win</h3>
 
             <p>
-              Predict the next over and climb the
-              leaderboard.
+              Predict the next over and
+              climb the leaderboard.
             </p>
 
             <span>Coming in Module 5</span>
@@ -317,7 +412,8 @@ function App() {
             <h3>Fan Zone</h3>
 
             <p>
-              Discuss every moment with other fans.
+              Discuss every moment with
+              other fans.
             </p>
 
             <span>Coming in Module 6</span>
@@ -329,7 +425,8 @@ function App() {
             <h3>Ask the Match</h3>
 
             <p>
-              Get AI answers grounded in match data.
+              Discover answers grounded in
+              match data.
             </p>
 
             <span>Coming in Module 7</span>

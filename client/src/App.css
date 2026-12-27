@@ -374,3 +374,32 @@ footer {
     animation: none;
   }
 }
+
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 16px;
+  padding: 12px;
+
+  color: #fde68a;
+  background: #422f15;
+
+  border: 1px solid #854d0e;
+  border-radius: 8px;
+
+  font-size: 12px;
+}
+
+.target-status {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+
+  color: #bbf7d0;
+  background: #123022;
+
+  border-radius: 8px;
+
+  font-size: 14px;
+}

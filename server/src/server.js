@@ -26,9 +26,15 @@ import {
   stopSimulator,
 } from "./services/simulator.js";
 
+import {
+  createWebSocketHub,
+} from "./websocket/hub.js";
+
 const PORT = process.env.PORT || 5000;
 
 const server = http.createServer(app);
+
+const wsHub = createWebSocketHub(server);
 
 const startServer = async () => {
   try {
@@ -52,6 +58,10 @@ const startServer = async () => {
       );
 
       console.log("--------------------------------");
+
+      console.log(
+        `WebSocket: ws://localhost:${PORT}/ws?matchId=demo&since=0`
+      );
 
       startSimulator();
     });
@@ -83,6 +93,8 @@ const shutdown = (signal) => {
   );
 
   const simulatorStopped = stopSimulator();
+
+  wsHub.close();
 
   const timeout = setTimeout(() => {
     process.exit(1);
