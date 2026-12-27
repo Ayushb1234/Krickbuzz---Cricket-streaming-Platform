@@ -1,7 +1,7 @@
 # Krikbuzz Live
 
 A real-time cricket match centre with live scores, ball-by-ball
-updates and reliable reconnect. Predictions, fan chat and AI
+updates, over predictions and a live leaderboard. Fan chat and AI
 features are planned.
 
 Built for India AI Open Round 2.
@@ -21,7 +21,7 @@ Built for India AI Open Round 2.
 - [x] Module 2: Authentication and roles
 - [x] Module 3: Ball simulator, scoring engine, ball history
 - [x] Module 4: WebSocket live updates and reconnect replay
-- [ ] Module 5: Predictions and leaderboard
+- [x] Module 5: Predictions and leaderboard
 - [ ] Module 6: Fan chat
 - [ ] Module 7: AI commentary and match Q&A
 - [ ] Deployment
@@ -31,7 +31,7 @@ Built for India AI Open Round 2.
 ```text
 client/
   src/
-    components/   AccountPanel, BallFeed
+    components/   AccountPanel, BallFeed, PredictionPanel
     context/      AuthContext, AuthProvider
     hooks/        useMatchSocket
     services/     api.js
@@ -41,15 +41,17 @@ server/
     config/       MongoDB connection
     controllers/  Auth controller
     middleware/   Authentication, roles, errors
-    models/       User, Match, Ball
-    routes/       health, auth, match
+    models/       User, Match, Ball, Prediction
+    routes/       health, auth, match, prediction
     scripts/      createAdmin
-    services/     seed, scoring, simulator, matchEvents
+    services/     seed, scoring, simulator, matchEvents,
+                  predictionRules, predictions, leaderboard
     utils/        Auth helpers
     websocket/    hub.js
     app.js
     server.js
-  tests/          auth, scoring, balls, websocket-load
+  tests/          auth, scoring, balls, websocket-load,
+                  prediction-rules, predictions
 ```
 
 ## Local Setup
@@ -133,8 +135,19 @@ should be committed.
 | GET | `/api/matches/:id` | Public | One match |
 | GET | `/api/matches/:id/balls?since=N` | Public | Balls after sequence N |
 | POST | `/api/matches/:id/simulate` | Admin | Generate one ball now |
+| GET | `/api/matches/:id/predictions/window` | Public | Over open for predictions |
+| POST | `/api/matches/:id/predictions` | Fan | Predict the next over |
+| GET | `/api/matches/:id/predictions` | Logged in | Your latest 20 predictions |
+| GET | `/api/matches/:id/leaderboard` | Public | Top 50 fans |
 
 Protected requests need an `Authorization: Bearer <token>` header.
+
+Prediction body (`cycle` is optional, `bucket` is `0-5`, `6-10` or
+`11+`):
+
+```json
+{ "innings": 1, "over": 8, "bucket": "6-10" }
+```
 
 ## WebSocket API
 
@@ -149,6 +162,7 @@ then sends `ready`, then sends new balls as they happen.
 |---|---|
 | `ball` | One delivery. `replay` is `true` for missed balls |
 | `ready` | Replay finished. `lastSeq` is the latest sequence sent |
+| `leaderboard` | Updated rankings, sent after each over |
 
 The socket is read-only. All user actions use the REST API.
 
@@ -187,16 +201,34 @@ Express API, MongoDB connection, demo match and responsive frontend.
 - The browser saves the score, recent balls and sequence together in
   `localStorage`, and retries with increasing delays up to 5 seconds.
 
+### Module 5: Predictions and leaderboard
+
+- Fans predict the runs in the next over while the current over is
+  being played. The first delivery locks the over, even a wide or
+  no-ball.
+- Correct range: 10 points. Adjacent range: 3 points. Otherwise 0.
+- A unique database index allows one prediction per fan per over in
+  each match cycle.
+- Predictions and balls update the same match document in
+  transactions, so a late prediction cannot slip in.
+- Points are saved in the same transaction as the ball that ends the
+  over, and scoring an over twice does not add points twice.
+- Predictions for overs that are never played are cancelled.
+- The leaderboard adds up points across all demo match cycles.
+
 ## Tests
 
-Run from `server/`. All except the scoring tests need the backend to
-be running.
+Run from `server/`. The `auth`, `balls` and `websocket-load` tests need
+the backend to be running. The `predictions` test connects directly to
+the database in `server/.env`.
 
 ```bash
 node --test ./tests/scoring.test.js
 node --test ./tests/auth.test.js
 node --test ./tests/balls.test.js
 node --test ./tests/websocket-load.test.js
+node --test ./tests/prediction-rules.test.js
+node --test ./tests/predictions.test.js
 ```
 
 | Test | Checks |
@@ -205,8 +237,11 @@ node --test ./tests/websocket-load.test.js
 | `auth` | Signup, login, JWT and role security |
 | `balls` | Continuous simulation and ordered replay |
 | `websocket-load` | 50 clients, latency under 1 second, reconnect |
+| `prediction-rules` | 13 rules for ranges, points and windows |
+| `predictions` | Locking, duplicates, scoring and race conditions |
 
-The auth test creates one fan account on each run, so use a
+The auth test creates one fan account on each run, and the predictions
+test creates temporary records that it deletes afterwards. Use a
 development database.
 
 To test a deployed backend:
@@ -224,6 +259,7 @@ TEST_BASE_URL="https://your-backend-domain" node --test ./tests/websocket-load.t
   cleanup yet.
 - A returning visitor replays every ball missed since the last visit,
   which is slow after a long absence.
+- Fans ranked below the top 50 do not see their own rank.
 - Logging out removes the token from the browser but does not cancel
   it on the server before it expires.
 - Cricket rules are simplified. Run-outs, byes and leg-byes are not

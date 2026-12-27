@@ -90,6 +90,12 @@ const matchSchema = new mongoose.Schema(
       min: 0,
     },
 
+    predictionVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     target: {
       type: Number,
       default: null,

@@ -9,13 +9,24 @@ import {
 
 import matchEvents from "./matchEvents.js";
 
+import {
+  settlePredictionsForBall,
+} from "./predictions.js";
+
+import {
+  publishLeaderboard,
+} from "./leaderboard.js";
+
 let running = false;
 let timer = null;
 
 // Serialize simulator operations in this process
 let queue = Promise.resolve();
 
-const persistBall = async (matchId) => {
+const persistBall = async (
+  matchId,
+  requestedOutcome
+) => {
   const session = await mongoose.startSession();
 
   let committedBall;
@@ -42,7 +53,10 @@ const persistBall = async (matchId) => {
         const {
           ballData,
           nextState,
-        } = createDelivery(match);
+        } = createDelivery(
+          match,
+          requestedOutcome
+        );
 
         // Update only the expected match version
         const result = await Match.updateOne(
@@ -72,9 +86,16 @@ const persistBall = async (matchId) => {
         // Persist the delivery in the same transaction
         const [ball] = await Ball.create(
           [ballData],
+
           {
             session,
           }
+        );
+
+        // Settle predictions within the same transaction
+        await settlePredictionsForBall(
+          ballData,
+          session
         );
 
         committedBall = ball.toObject();
@@ -108,17 +129,37 @@ const persistBall = async (matchId) => {
     );
   }
 
+  if (event.overClosed) {
+    void publishLeaderboard(
+      event.matchId,
+
+      event.seq
+    ).catch((error) => {
+      console.error(
+        "Leaderboard broadcast failed:",
+
+        error.message
+      );
+    });
+  }
+
   return event;
 };
 
 export const simulateOneBall = (
-  matchId = "demo"
+  matchId = "demo",
+
+  requestedOutcome
 ) => {
   const operation = queue.then(
-    () => persistBall(matchId)
+    () =>
+      persistBall(
+        matchId,
+
+        requestedOutcome
+      )
   );
 
-  // A failed operation must not break future deliveries
   queue = operation.catch(() => {});
 
   return operation;

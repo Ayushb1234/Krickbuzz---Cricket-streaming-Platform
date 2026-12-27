@@ -20,6 +20,7 @@ opening http://localhost:5173.
 | `src/App.jsx` | Page layout and scoreboard |
 | `src/hooks/useMatchSocket.js` | Live connection, replay and saved score |
 | `src/components/BallFeed.jsx` | Ball-by-ball history |
+| `src/components/PredictionPanel.jsx` | Predictions, history and leaderboard |
 | `src/components/AccountPanel.jsx` | Login, signup and account display |
 | `src/context/AuthProvider.jsx` | Logged-in user state |
 | `src/services/api.js` | REST API calls |

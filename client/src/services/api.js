@@ -85,4 +85,44 @@ export const getBalls = async (
   return response.data;
 };
 
+export const getPredictionWindow = async (
+  matchId
+) => {
+  const response = await api.get(
+    `/matches/${encodeURIComponent(matchId)}/predictions/window`
+  );
+
+  return response.data;
+};
+
+export const submitMatchPrediction =
+  async (matchId, prediction) => {
+    const response = await api.post(
+      `/matches/${encodeURIComponent(matchId)}/predictions`,
+
+      prediction
+    );
+
+    return response.data;
+  };
+
+export const getMyPredictions = async (
+  matchId
+) => {
+  const response = await api.get(
+    `/matches/${encodeURIComponent(matchId)}/predictions`
+  );
+
+  return response.data;
+};
+
+export const getMatchLeaderboard =
+  async (matchId) => {
+    const response = await api.get(
+      `/matches/${encodeURIComponent(matchId)}/leaderboard`
+    );
+
+    return response.data;
+  };
+
 export default api;

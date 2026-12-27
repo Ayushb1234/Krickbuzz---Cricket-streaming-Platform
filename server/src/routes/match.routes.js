@@ -17,6 +17,12 @@ import {
   simulateOneBall,
 } from "../services/simulator.js";
 
+import predictionRoutes from "./prediction.routes.js";
+
+import {
+  getLeaderboard,
+} from "../services/leaderboard.js";
+
 const router = Router();
 
 const formatMatch = (match) => {
@@ -147,6 +153,44 @@ router.post(
       next(error);
     }
   }
+);
+
+// GET /api/matches/:id/leaderboard
+router.get(
+  "/:id/leaderboard",
+
+  async (req, res, next) => {
+    try {
+      const matchExists =
+        await Match.exists({
+          matchId: req.params.id,
+        });
+
+      if (!matchExists) {
+        return res.status(404).json({
+          error: "Match not found",
+        });
+      }
+
+      const leaderboard =
+        await getLeaderboard(
+          req.params.id
+        );
+
+      return res.status(200).json({
+        leaderboard,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+// Prediction routes
+router.use(
+  "/:id/predictions",
+
+  predictionRoutes
 );
 
 export default router;

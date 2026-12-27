@@ -12,6 +12,7 @@ import {
 import Match from "./models/Match.js";
 import User from "./models/User.js";
 import Ball from "./models/Ball.js";
+import Prediction from "./models/Prediction.js";
 
 import {
   seedDemoMatch,
@@ -45,6 +46,7 @@ const startServer = async () => {
     await Match.init();
     await User.init();
     await Ball.init();
+    await Prediction.init();
 
     await seedDemoMatch();
 

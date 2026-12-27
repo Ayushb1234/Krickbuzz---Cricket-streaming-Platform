@@ -3,7 +3,6 @@ import {
   Radio,
   RefreshCw,
   AlertCircle,
-  Trophy,
   MessageCircle,
   Sparkles,
   Wifi,
@@ -14,10 +13,9 @@ import AccountPanel from "./components/AccountPanel";
 
 import BallFeed from "./components/BallFeed";
 
-import useMatchSocket from "./hooks/useMatchSocket";
+import PredictionPanel from "./components/PredictionPanel";
 
-import AccountPanel from "./components/AccountPanel";
-import BallFeed from "./components/BallFeed";
+import useMatchSocket from "./hooks/useMatchSocket";
 
 import "./App.css";
 
@@ -39,66 +37,11 @@ function App() {
     balls,
     status,
     error,
+    events,
     reconnect,
   } = useMatchSocket("demo");
 
   const isLive = status === "live";
-
-  useEffect(() => {
-    let active = true;
-    let busy = false;
-
-    const refreshMatch = async () => {
-      if (busy) {
-        return;
-      }
-
-      busy = true;
-
-      try {
-        const data = await getMatches();
-
-        if (active) {
-          setMatches((previous) => {
-            return data.matches.map((incoming) => {
-              const existing = previous.find(
-                (match) =>
-                  match.matchId === incoming.matchId
-              );
-
-              if (
-                existing &&
-                existing.lastSeq > incoming.lastSeq
-              ) {
-                return existing;
-              }
-
-              return incoming;
-            });
-          });
-
-          setConnected(true);
-          setError("");
-        }
-      } catch {
-        if (active) {
-          setConnected(false);
-        }
-      } finally {
-        busy = false;
-      }
-    };
-
-    const intervalId = setInterval(
-      refreshMatch,
-      2000
-    );
-
-    return () => {
-      active = false;
-      clearInterval(intervalId);
-    };
-  }, []);
 
   return (
     <div className="app">
@@ -317,95 +260,17 @@ function App() {
               <BallFeed balls={balls} />
             </article>
           )}
-<<<<<<< HEAD
-
-          {!loading &&
-            !error &&
-            matches.map((match) => (
-              <article
-                className="match-card"
-                key={match.matchId}
-              >
-                <div className="match-header">
-                  <span className="live-badge">
-                    <span className="live-dot" />
-                    {match.status.toUpperCase()}
-                  </span>
-
-                  <span className="match-format">
-                    {match.format} · DEMO MATCH
-                  </span>
-                </div>
-
-                <h3>{match.title}</h3>
-
-                <div className="score-row">
-                  <div>
-                    <p className="muted">
-                      {match.battingTeam} batting
-                    </p>
-
-                    <div className="score">
-                      {match.runs}/{match.wickets}
-                    </div>
-
-                    <p className="muted">
-                      {match.overs} / {match.maxOvers} overs
-                    </p>
-                  </div>
-
-                  <div className="innings">
-                    INNINGS {match.innings}
-                  </div>
-                </div>
-
-                <div className="stats-grid">
-                  <div>
-                    <span>Run rate</span>
-                    <strong>
-                      {Number(match.runRate).toFixed(2)}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>Legal balls</span>
-                    <strong>{match.legalBalls}</strong>
-                  </div>
-
-                  <div>
-                    <span>Last sequence</span>
-                    <strong>{match.lastSeq}</strong>
-                  </div>
-                </div>
-
-                <p className="match-footer">
-                  Simulated match · Cycle {match.cycle}
-                </p>
-
-                <BallFeed
-                  matchId={match.matchId}
-                  lastSeq={match.lastSeq}
-                />
-              </article>
-            ))}
-=======
->>>>>>> c6eb16e (Phase 4 Development done)
         </section>
 
+        {match && (
+          <PredictionPanel
+            match={match}
+            events={events}
+            socketStatus={status}
+          />
+        )}
+
         <section className="features">
-          <div className="feature-card">
-            <Trophy size={25} />
-
-            <h3>Predict & Win</h3>
-
-            <p>
-              Predict the next over and
-              climb the leaderboard.
-            </p>
-
-            <span>Coming in Module 5</span>
-          </div>
-
           <div className="feature-card">
             <MessageCircle size={25} />
 
