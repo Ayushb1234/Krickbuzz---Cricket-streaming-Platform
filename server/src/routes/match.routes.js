@@ -1,26 +1,40 @@
 import { Router } from "express";
+
 import Match from "../models/Match.js";
+import Ball from "../models/Ball.js";
+
+import {
+  authenticate,
+  authorize,
+} from "../middleware/auth.js";
+
+import {
+  formatOvers,
+  calculateRunRate,
+} from "../services/scoring.js";
+
+import {
+  simulateOneBall,
+} from "../services/simulator.js";
 
 const router = Router();
 
 const formatMatch = (match) => {
   const data = match.toObject();
 
-  const overs =
-    `${Math.floor(data.legalBalls / 6)}.${data.legalBalls % 6}`;
-
-  const runRate =
-    data.legalBalls === 0
-      ? 0
-      : Number(
-          ((data.runs * 6) / data.legalBalls).toFixed(2)
-        );
-
   return {
     ...data,
+
     id: data.matchId,
-    overs,
-    runRate,
+
+    overs: formatOvers(
+      data.legalBalls
+    ),
+
+    runRate: calculateRunRate(
+      data.runs,
+      data.legalBalls
+    ),
   };
 };
 
@@ -38,6 +52,61 @@ router.get("/", async (req, res, next) => {
     next(error);
   }
 });
+
+// GET /api/matches/:id/balls?since=100
+router.get(
+  "/:id/balls",
+  async (req, res, next) => {
+    try {
+      const rawSince = req.query.since ?? "0";
+
+      if (
+        typeof rawSince !== "string" ||
+        !/^\d+$/.test(rawSince)
+      ) {
+        return res.status(400).json({
+          error: "since must be a non-negative integer",
+        });
+      }
+
+      const since = Number(rawSince);
+
+      if (!Number.isSafeInteger(since)) {
+        return res.status(400).json({
+          error: "Invalid sequence number",
+        });
+      }
+
+      const matchExists = await Match.exists({
+        matchId: req.params.id,
+      });
+
+      if (!matchExists) {
+        return res.status(404).json({
+          error: "Match not found",
+        });
+      }
+
+      const balls = await Ball.find({
+        matchId: req.params.id,
+
+        seq: {
+          $gt: since,
+        },
+      })
+        .sort({
+          seq: 1,
+        })
+        .lean();
+
+      return res.status(200).json({
+        balls,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 
 // GET /api/matches/:id
 router.get("/:id", async (req, res, next) => {
@@ -59,5 +128,25 @@ router.get("/:id", async (req, res, next) => {
     next(error);
   }
 });
+
+// POST /api/matches/:id/simulate
+router.post(
+  "/:id/simulate",
+  authenticate,
+  authorize("admin"),
+  async (req, res, next) => {
+    try {
+      const ball = await simulateOneBall(
+        req.params.id
+      );
+
+      return res.status(200).json({
+        ball,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 
 export default router;

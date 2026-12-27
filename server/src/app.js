@@ -5,6 +5,7 @@ import morgan from "morgan";
 
 import healthRoutes from "./routes/health.routes.js";
 import matchRoutes from "./routes/match.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 import {
   notFound,
@@ -46,7 +47,8 @@ app.use(
 // API routes
 app.use("/api/health", healthRoutes);
 app.use("/api/matches", matchRoutes);
-
+// API routes
+app.use("/api/auth", authRoutes);
 // Root endpoint
 app.get("/", (req, res) => {
   res.json({

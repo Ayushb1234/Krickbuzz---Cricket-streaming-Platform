@@ -1,0 +1,156 @@
+.account-panel {
+  margin-top: 24px;
+  padding: 20px;
+  background: #101b2c;
+  border: 1px solid #26354b;
+  border-radius: 14px;
+}
+
+.account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.account-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: #183d2b;
+  color: #4ade80;
+  border-radius: 12px;
+}
+
+.account-profile h3 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.account-profile p {
+  color: #94a3b8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.account-primary,
+.account-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.account-primary {
+  color: #ffffff;
+  background: #15803d;
+  border: 1px solid #16a34a;
+}
+
+.account-primary:hover:not(:disabled) {
+  background: #166534;
+}
+
+.account-secondary {
+  color: #e2e8f0;
+  background: #18263a;
+  border: 1px solid #334155;
+}
+
+.account-role {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #183d2b;
+  color: #4ade80;
+  border-radius: 20px;
+  padding: 6px 11px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 440px;
+  padding: 24px 0 4px;
+  margin: 20px auto 0;
+  border-top: 1px solid #29384e;
+}
+
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-field label {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.account-field input {
+  color: #ffffff;
+  background: #0b1423;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+}
+
+.account-field input:focus {
+  outline: 2px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.account-error {
+  padding: 12px;
+  background: #3b1c24;
+  color: #fca5a5;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.account-switch {
+  background: transparent;
+  color: #4ade80;
+  border: 0;
+  font-size: 13px;
+  padding: 8px;
+}
+
+@media (max-width: 650px) {
+  .account-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .account-actions {
+    width: 100%;
+  }
+
+  .account-actions button {
+    flex: 1;
+  }
+}

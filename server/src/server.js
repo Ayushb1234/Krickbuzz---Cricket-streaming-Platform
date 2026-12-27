@@ -1,11 +1,30 @@
 import "dotenv/config";
+
 import http from "node:http";
 import mongoose from "mongoose";
 
 import app from "./app.js";
-import { connectDB } from "./config/db.js";
+
+import {
+  connectDB,
+} from "./config/db.js";
+
 import Match from "./models/Match.js";
-import { seedDemoMatch } from "./services/seed.js";
+import User from "./models/User.js";
+import Ball from "./models/Ball.js";
+
+import {
+  seedDemoMatch,
+} from "./services/seed.js";
+
+import {
+  assertAuthConfig,
+} from "./utils/auth.js";
+
+import {
+  startSimulator,
+  stopSimulator,
+} from "./services/simulator.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -13,9 +32,13 @@ const server = http.createServer(app);
 
 const startServer = async () => {
   try {
+    assertAuthConfig();
+
     await connectDB();
 
     await Match.init();
+    await User.init();
+    await Ball.init();
 
     await seedDemoMatch();
 
@@ -23,13 +46,24 @@ const startServer = async () => {
       console.log("--------------------------------");
       console.log("Krikbuzz Live API is running");
       console.log(`Port: ${PORT}`);
-      console.log(`Health: http://localhost:${PORT}/api/health`);
+
+      console.log(
+        `Health: http://localhost:${PORT}/api/health`
+      );
+
       console.log("--------------------------------");
+
+      startSimulator();
     });
   } catch (error) {
-    console.error("Server startup failed:", error.message);
+    console.error(
+      "Server startup failed:",
+      error.message
+    );
 
-    await mongoose.disconnect().catch(() => {});
+    await mongoose.disconnect().catch(
+      () => {}
+    );
 
     process.exit(1);
   }
@@ -38,11 +72,17 @@ const startServer = async () => {
 let shuttingDown = false;
 
 const shutdown = (signal) => {
-  if (shuttingDown) return;
+  if (shuttingDown) {
+    return;
+  }
 
   shuttingDown = true;
 
-  console.log(`${signal} received. Shutting down...`);
+  console.log(
+    `${signal} received. Shutting down...`
+  );
+
+  const simulatorStopped = stopSimulator();
 
   const timeout = setTimeout(() => {
     process.exit(1);
@@ -52,11 +92,15 @@ const shutdown = (signal) => {
 
   server.close(async () => {
     try {
+      await simulatorStopped;
+
       await mongoose.disconnect();
 
       clearTimeout(timeout);
 
-      console.log("Server and database disconnected");
+      console.log(
+        "Server and database disconnected"
+      );
 
       process.exit(0);
     } catch (error) {
@@ -67,11 +111,21 @@ const shutdown = (signal) => {
   });
 };
 
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-process.on("SIGINT", () => shutdown("SIGINT"));
+process.on(
+  "SIGTERM",
+  () => shutdown("SIGTERM")
+);
+
+process.on(
+  "SIGINT",
+  () => shutdown("SIGINT")
+);
 
 server.on("error", (error) => {
-  console.error("HTTP server error:", error.message);
+  console.error(
+    "HTTP server error:",
+    error.message
+  );
 
   process.exit(1);
 });

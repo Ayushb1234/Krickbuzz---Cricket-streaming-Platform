@@ -17,6 +17,9 @@ import {
   getMatches,
 } from "./services/api";
 
+import AccountPanel from "./components/AccountPanel";
+import BallFeed from "./components/BallFeed";
+
 import "./App.css";
 
 function App() {
@@ -51,6 +54,62 @@ function App() {
 
   useEffect(() => {
     loadData();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let busy = false;
+
+    const refreshMatch = async () => {
+      if (busy) {
+        return;
+      }
+
+      busy = true;
+
+      try {
+        const data = await getMatches();
+
+        if (active) {
+          setMatches((previous) => {
+            return data.matches.map((incoming) => {
+              const existing = previous.find(
+                (match) =>
+                  match.matchId === incoming.matchId
+              );
+
+              if (
+                existing &&
+                existing.lastSeq > incoming.lastSeq
+              ) {
+                return existing;
+              }
+
+              return incoming;
+            });
+          });
+
+          setConnected(true);
+          setError("");
+        }
+      } catch {
+        if (active) {
+          setConnected(false);
+        }
+      } finally {
+        busy = false;
+      }
+    };
+
+    const intervalId = setInterval(
+      refreshMatch,
+      2000
+    );
+
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
   }, []);
 
   return (
@@ -88,6 +147,8 @@ function App() {
       </header>
 
       <main className="container">
+        <AccountPanel />
+
         <section className="hero">
           <span className="eyebrow">
             REAL-TIME CRICKET EXPERIENCE
@@ -225,9 +286,13 @@ function App() {
                 </div>
 
                 <p className="match-footer">
-                  Demo match initialized. Live ball
-                  simulation will be enabled in Module 3.
+                  Simulated match · Cycle {match.cycle}
                 </p>
+
+                <BallFeed
+                  matchId={match.matchId}
+                  lastSeq={match.lastSeq}
+                />
               </article>
             ))}
         </section>

@@ -45,6 +45,8 @@ const matchSchema = new mongoose.Schema(
     innings: {
       type: Number,
       default: 1,
+      min: 1,
+      max: 2,
     },
 
     battingTeam: {
@@ -79,6 +81,7 @@ const matchSchema = new mongoose.Schema(
     maxOvers: {
       type: Number,
       default: 20,
+      min: 1,
     },
 
     lastSeq: {
@@ -91,6 +94,46 @@ const matchSchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
+
+    firstInningsRuns: {
+      type: Number,
+      default: null,
+    },
+
+    overRuns: {
+      type: Number,
+      default: 0,
+    },
+
+    strikerIndex: {
+      type: Number,
+      default: 0,
+    },
+
+    nonStrikerIndex: {
+      type: Number,
+      default: 1,
+    },
+
+    nextBatterIndex: {
+      type: Number,
+      default: 2,
+    },
+
+    freeHit: {
+      type: Boolean,
+      default: false,
+    },
+
+    inningsComplete: {
+      type: Boolean,
+      default: false,
+    },
+
+    matchComplete: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
@@ -98,6 +141,9 @@ const matchSchema = new mongoose.Schema(
   }
 );
 
-const Match = mongoose.model("Match", matchSchema);
+const Match = mongoose.model(
+  "Match",
+  matchSchema
+);
 
 export default Match;
