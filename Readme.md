@@ -14,7 +14,7 @@ Every ball reaches every fan the moment it is saved. Lose your network, and the 
 ![WebSocket](https://img.shields.io/badge/WebSocket-Native-010101)
 ![PWA](https://img.shields.io/badge/PWA-Offline_ready-5A0FC8?logo=pwa&logoColor=white)
 
-### [Live Demo](ADD_YOUR_LIVE_LINK_HERE)
+### [Live Demo](https://krickbuzz-cricket-streaming-platfor.vercel.app/)
 
 [Features](#features) ·
 [Quick Start](#quick-start) ·
