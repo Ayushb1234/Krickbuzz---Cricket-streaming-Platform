@@ -21,6 +21,10 @@ opening http://localhost:5173.
 | `src/hooks/useMatchSocket.js` | Live connection, replay and saved score |
 | `src/components/BallFeed.jsx` | Ball-by-ball history |
 | `src/components/PredictionPanel.jsx` | Predictions, history and leaderboard |
+<<<<<<< HEAD
+=======
+| `src/components/ChatPanel.jsx` | Fan chat |
+>>>>>>> bb5baaa (Phase 6 completed)
 | `src/components/AccountPanel.jsx` | Login, signup and account display |
 | `src/context/AuthProvider.jsx` | Logged-in user state |
 | `src/services/api.js` | REST API calls |

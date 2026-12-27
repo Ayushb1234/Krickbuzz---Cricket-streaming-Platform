@@ -19,6 +19,8 @@ import {
 
 import predictionRoutes from "./prediction.routes.js";
 
+import chatRoutes from "./chat.routes.js";
+
 import {
   getLeaderboard,
 } from "../services/leaderboard.js";
@@ -191,6 +193,13 @@ router.use(
   "/:id/predictions",
 
   predictionRoutes
+);
+
+// Chat routes
+router.use(
+  "/:id/chat",
+
+  chatRoutes
 );
 
 export default router;

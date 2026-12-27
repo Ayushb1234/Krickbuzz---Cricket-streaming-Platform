@@ -125,4 +125,38 @@ export const getMatchLeaderboard =
     return response.data;
   };
 
+<<<<<<< HEAD
+=======
+export const getChatHistory = async (
+  matchId,
+
+  limit = 50
+) => {
+  const response = await api.get(
+    `/matches/${encodeURIComponent(matchId)}/chat`,
+
+    {
+      params: {
+        limit,
+      },
+    }
+  );
+
+  return response.data;
+};
+
+export const sendChatMessage =
+  async (matchId, text) => {
+    const response = await api.post(
+      `/matches/${encodeURIComponent(matchId)}/chat`,
+
+      {
+        text,
+      }
+    );
+
+    return response.data;
+  };
+
+>>>>>>> bb5baaa (Phase 6 completed)
 export default api;

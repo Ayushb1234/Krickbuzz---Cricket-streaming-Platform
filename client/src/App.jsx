@@ -3,7 +3,10 @@ import {
   Radio,
   RefreshCw,
   AlertCircle,
+<<<<<<< HEAD
   MessageCircle,
+=======
+>>>>>>> bb5baaa (Phase 6 completed)
   Sparkles,
   Wifi,
   WifiOff,
@@ -15,6 +18,11 @@ import BallFeed from "./components/BallFeed";
 
 import PredictionPanel from "./components/PredictionPanel";
 
+<<<<<<< HEAD
+=======
+import ChatPanel from "./components/ChatPanel";
+
+>>>>>>> bb5baaa (Phase 6 completed)
 import useMatchSocket from "./hooks/useMatchSocket";
 
 import "./App.css";
@@ -270,6 +278,7 @@ function App() {
           />
         )}
 
+<<<<<<< HEAD
         <section className="features">
           <div className="feature-card">
             <MessageCircle size={25} />
@@ -285,6 +294,20 @@ function App() {
           </div>
 
           <div className="feature-card">
+=======
+        {match && (
+          <ChatPanel
+            matchId={match.matchId}
+
+            events={events}
+
+            socketStatus={status}
+          />
+        )}
+
+        <section className="features">
+          <div className="feature-card">
+>>>>>>> bb5baaa (Phase 6 completed)
             <Sparkles size={25} />
 
             <h3>Ask the Match</h3>

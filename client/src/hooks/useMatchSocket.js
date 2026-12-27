@@ -10,6 +10,13 @@ import {
 
 const CACHE_VERSION = 1;
 
+<<<<<<< HEAD
+=======
+// Replay short gaps ball by ball. After a longer absence
+// (about 10 minutes), load the latest score instead.
+const MAX_REPLAY_GAP = 300;
+
+>>>>>>> bb5baaa (Phase 6 completed)
 const cacheKey = (matchId) => {
   return `krikbuzz_match_${matchId}`;
 };
@@ -173,17 +180,33 @@ function useMatchSocket(
     };
 
     const bootstrap = async () => {
+<<<<<<< HEAD
       if (current) {
         return;
       }
 
       // Initial snapshot of the current score
+=======
+      // Snapshot of the current score
+>>>>>>> bb5baaa (Phase 6 completed)
       const data = await getMatch(
         matchId
       );
 
       const match = data.match;
 
+<<<<<<< HEAD
+=======
+      if (
+        current &&
+        match.lastSeq -
+          current.match.lastSeq <=
+          MAX_REPLAY_GAP
+      ) {
+        return;
+      }
+
+>>>>>>> bb5baaa (Phase 6 completed)
       // Retrieve only recent history for the UI
       const since = Math.max(
         0,
